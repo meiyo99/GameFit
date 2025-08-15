@@ -1,0 +1,111 @@
+@model GameFit.DTO.GameCreateUpdateDto
+@{
+    ViewData["Title"] = "Add New Game";
+}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header">
+                <h3>@ViewData["Title"]</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="All" class="alert alert-danger" style="display: none;"></div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Title" class="form-label">Game Title</label>
+                                <input asp-for="Title" class="form-control" placeholder="Enter game title" />
+                                <span asp-validation-for="Title" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Genre" class="form-label">Genre</label>
+                                <input asp-for="Genre" class="form-control" placeholder="e.g., Fitness, Sports, RPG" />
+                                <span asp-validation-for="Genre" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Platform" class="form-label">Platform</label>
+                                <input asp-for="Platform" class="form-control" placeholder="e.g., Nintendo Switch, PC, PlayStation" />
+                                <span asp-validation-for="Platform" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="ReleaseDate" class="form-label">Release Date</label>
+                                <input asp-for="ReleaseDate" type="date" class="form-control" />
+                                <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Developer" class="form-label">Developer</label>
+                                <input asp-for="Developer" class="form-control" placeholder="Enter developer name" />
+                                <span asp-validation-for="Developer" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Publisher" class="form-label">Publisher</label>
+                                <input asp-for="Publisher" class="form-control" placeholder="Enter publisher name" />
+                                <span asp-validation-for="Publisher" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="4" 
+                                  placeholder="Enter a detailed description of the game and its fitness benefits..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ImageUrl" class="form-label">Image URL (optional)</label>
+                        <input asp-for="ImageUrl" type="url" class="form-control" 
+                               placeholder="https://example.com/game-image.jpg" />
+                        <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Fitness Categories</label>
+                        <div class="row">
+                            @if (ViewBag.FitnessCategories != null)
+                            {
+                                @foreach (var category in (IEnumerable<GameFit.DTO.FitnessCategoryDto>)ViewBag.FitnessCategories)
+                                {
+                                    <div class="col-md-6 col-lg-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="FitnessCategoryIds" value="@category.Id" id="category_@category.Id">
+                                            <label class="form-check-label" for="category_@category.Id">
+                                                @category.CategoryName
+                                            </label>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <small class="form-text text-muted">Select all fitness categories that apply to this game.</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn" style="background-color: #6f42c1; border-color: #6f42c1; color: white;">Create Game</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

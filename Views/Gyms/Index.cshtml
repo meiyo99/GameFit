@@ -1,0 +1,103 @@
+@model IEnumerable<GameFit.DTO.GymDto>
+@{
+    ViewData["Title"] = "Fitness Gyms";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>@ViewData["Title"]</h2>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Create" class="btn" style="background-color: #6f42c1; border-color: #6f42c1; color: white;">Add New Gym</a>
+            }
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" asp-action="Index">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <label for="city" class="form-label">Search by City</label>
+                            <input type="text" class="form-control" name="city" value="@ViewBag.SearchCity" placeholder="Enter city name...">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-outline-primary me-2">Search</button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="row">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var gym in Model)
+                {
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <h5 class="card-title">@gym.Name</h5>
+                                    <p class="text-muted">@gym.MemberCount members</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <p class="mb-2"><strong>Address:</strong> @gym.Address, @gym.City</p>
+                                    <p class="mb-2"><strong>Phone:</strong> @gym.Phone</p>
+                                    <p class="mb-2"><strong>Email:</strong> @gym.Email</p>
+                                </div>
+
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold">Membership Fee:</span>
+                                        <span class="badge bg-success fs-6">$@gym.MembershipFee.ToString("F2")/month</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-auto">
+                                    <div class="btn-group w-100" role="group">
+                                        <a asp-action="Details" asp-route-id="@gym.Id" class="btn btn-outline-primary">Details</a>
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@gym.Id" class="btn btn-outline-warning">Edit</a>
+                                            <a asp-action="Delete" asp-route-id="@gym.Id" class="btn btn-outline-danger">Delete</a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        No gyms found. @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Create">Add the first gym!</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

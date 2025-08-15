@@ -1,0 +1,200 @@
+@model GameFit.DTO.GameDto
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="row">
+    <div class="col-md-4">
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" class="img-fluid" alt="@Model.Title">
+        }
+        else
+        {
+            <div class="p-5 text-center" style="border: 1px solid black;">
+                <p class="text-muted">No image available</p>
+            </div>
+        }
+    </div>
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <h1>@Model.Title</h1>
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="btn-group">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+                </div>
+            }
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-sm-3"><strong>Genre:</strong></div>
+            <div class="col-sm-9">@Model.Genre</div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-sm-3"><strong>Platform:</strong></div>
+            <div class="col-sm-9">@Model.Platform</div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-sm-3"><strong>Developer:</strong></div>
+            <div class="col-sm-9">@Model.Developer</div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-sm-3"><strong>Publisher:</strong></div>
+            <div class="col-sm-9">@Model.Publisher</div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-sm-3"><strong>Release Date:</strong></div>
+            <div class="col-sm-9">@Model.ReleaseDate.ToString("MMMM dd, yyyy")</div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-sm-3"><strong>Price:</strong></div>
+            <div class="col-sm-9">$@Model.Price.ToString("F2")</div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-sm-3"><strong>Rating:</strong></div>
+            <div class="col-sm-9">@Model.AverageRating.ToString("F1") / 5.0 (@Model.ReviewCount reviews)</div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-sm-3"><strong>Fitness Categories:</strong></div>
+            <div class="col-sm-9">
+                @if (Model.FitnessCategories != null && Model.FitnessCategories.Any())
+                {
+                    @foreach (var category in Model.FitnessCategories)
+                    {
+                        <span class="badge bg-primary me-1 mb-1">@category</span>
+                    }
+                }
+                else
+                {
+                    <span class="text-muted">No categories assigned</span>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <h3>Description</h3>
+        <p class="lead">@Model.Description</p>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (User.Identity.IsAuthenticated)
+{
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Write a Review</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-controller="Reviews" asp-action="Create" method="post">
+                        <input type="hidden" name="GameId" value="@Model.Id" />
+                        
+                        <div class="mb-3">
+                            <label for="Rating" class="form-label">Rating</label>
+                            <select name="Rating" class="form-select" required>
+                                <option value="">Select a rating</option>
+                                <option value="5">5 - Excellent</option>
+                                <option value="4">4 - Good</option>
+                                <option value="3">3 - Average</option>
+                                <option value="2">2 - Poor</option>
+                                <option value="1">1 - Terrible</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="ReviewText" class="form-label">Your Review</label>
+                            <textarea name="ReviewText" class="form-control" rows="4" placeholder="Share your thoughts about this game..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn" style="background-color: #6f42c1; border-color: #6f42c1; color: white;">Submit Review</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Write a Review</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">You must be logged in to write a review.</p>
+                    <a href="/Identity/Account/Login" class="btn" style="background-color: #6f42c1; border-color: #6f42c1; color: white;">Sign In</a>
+                    <a href="/Identity/Account/Register" class="btn btn-outline-primary">Register</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row mt-4">
+    <div class="col-12">
+        <h4>Reviews</h4>
+        <div id="reviews-section">
+            <p class="text-muted">Loading reviews...</p>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-secondary">Back to Games</a>
+</div>
+
+@section Scripts {
+    <script>
+        // Load reviews via API
+        $(document).ready(function() {
+            $.get('/api/reviews/game/@Model.Id')
+                .done(function(reviews) {
+                    if (reviews && reviews.length > 0) {
+                        let reviewsHtml = '';
+                        reviews.forEach(function(review) {
+                            reviewsHtml += `
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between">
+                                            <h6>${review.memberName}</h6>
+                                            <span><strong>Rating:</strong> ${review.rating}/5</span>
+                                        </div>
+                                        <p class="card-text">${review.reviewText}</p>
+                                        <small class="text-muted">Reviewed on ${new Date(review.dateWritten).toLocaleDateString()}</small>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        $('#reviews-section').html(reviewsHtml);
+                    } else {
+                        $('#reviews-section').html('<p class="text-muted">No reviews yet. Be the first to review this game!</p>');
+                    }
+                })
+                .fail(function() {
+                    $('#reviews-section').html('<p class="text-muted">Unable to load reviews at this time.</p>');
+                });
+        });
+    </script>
+}

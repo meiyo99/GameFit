@@ -1,0 +1,75 @@
+@model GameFit.DTO.GymDto
+@{
+    ViewData["Title"] = "Delete Gym";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h2>Delete Gym</h2>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong>Warning:</strong> You are about to permanently delete this gym. This action cannot be undone.
+                </div>
+
+                <h4>Are you sure you want to delete this gym?</h4>
+                
+                <div class="row mt-4">
+                    <div class="col-md-2">
+No Image
+                    </div>
+                    <div class="col-md-10">
+                        <h5>@Model.Name</h5>
+                        <p class="text-muted mb-1">
+                            @Model.Address, @Model.City
+                        </p>
+                        <p class="text-muted mb-1">
+                            @Model.Phone
+                        </p>
+                        <p class="text-muted mb-1">
+                            @Model.Email
+                        </p>
+                        <p class="text-muted mb-1">
+                            @Model.MemberCount members
+                        </p>
+                        <p class="text-muted">
+                            $@Model.MembershipFee.ToString("F2")/month
+                        </p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <form asp-action="Delete" method="post" class="d-inline">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+Yes, Delete Gym
+                        </button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-info">
+View Details
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary">
+Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-warning">
+            <div class="card-header bg-warning">
+<h5>Impact of Deletion</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Warning:</strong> This action cannot be undone.</p>
+                @if (Model.MemberCount > 0)
+                {
+                    <p class="text-danger">This gym has @Model.MemberCount members associated with it.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
